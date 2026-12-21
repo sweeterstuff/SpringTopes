@@ -5,7 +5,7 @@ import pygame as pg
 pg.init()
 screen = pg.display.set_mode((1920, 1080))
 clock = pg.time.Clock()
-pg.display.set_caption("SpringTopes V1.3")
+pg.display.set_caption("SpringTopes V1.3.1")
 running = True 
 dt = 0
 
@@ -138,7 +138,7 @@ def createPoly(RGB,P):
     # render based on centroid and closest face
     avg = sum([np.linalg.norm(x - cam * 5000) for x in P]) / len(P)
     mini = min([np.linalg.norm(x - cam * 5000) for x in P])
-    layer = mini * 100 + (avg-mini)
+    layer = mini * 2 + (avg-mini)
     if np.isnan(layer): layer = 0
     layer = int(layer*1000) # randomly 1000
 
@@ -509,10 +509,15 @@ def cycle(list, times):
 
 
 while running:
+    wheel = 0
     ## RESET (#X to print, #J + #L to reset, #ESC to leave)
     for event in pg.event.get():
         if event.type == pg.QUIT:
             running = False
+        elif event.type == pg.MOUSEWHEEL:
+            wheel = event.y
+
+        
     screen.fill("black")
 
     if pg.key.get_pressed()[pg.K_ESCAPE]:
@@ -537,6 +542,8 @@ while running:
         zoom *= ZS
     if pg.key.get_pressed()[pg.K_i]:
         zoom *= 1 / ZS
+    if wheel != 0:
+        zoom *= np.pow(ZS*1.1,wheel)
 
     # rotate axis about x then y if mouse pressed
     displacement = pg.Vector2(pg.mouse.get_rel())
